@@ -45,13 +45,9 @@ class AuthUser {
   final String? photoUrl;
 }
 
-/// Authentication backend. [FirebaseAuthService] is used on Android/iOS;
-/// [LocalAuthService] keeps the app usable where Firebase is unavailable
-/// (desktop, tests).
 abstract class AuthService {
   AuthUser? get currentUser;
 
-  /// Whether this backend talks to Firebase (cloud sync, password reset).
   bool get isCloud;
 
   Future<AuthUser> register({
@@ -201,7 +197,6 @@ class FirebaseAuthService implements AuthService {
   }
 }
 
-/// Device-only accounts (salted SHA-256 hashes in SharedPreferences).
 class LocalAuthService implements AuthService {
   LocalAuthService(this._prefs);
 

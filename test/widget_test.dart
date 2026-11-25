@@ -29,9 +29,9 @@ Future<void> answerLab(WidgetTester tester, String labId) async {
     for (final option in question.correct) {
       await tapKey(tester, 'option-$option');
     }
-    await tapKey(tester, 'sim-action'); // Check answer
+    await tapKey(tester, 'sim-action');
     expect(find.text('Correct!'), findsOneWidget);
-    await tapKey(tester, 'sim-action'); // Next question / Finish lab
+    await tapKey(tester, 'sim-action');
   }
 }
 
@@ -110,12 +110,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Hello, Chaima 👋'), findsOneWidget);
 
-    // Start the first lab from the "Up next" card.
     await tapKey(tester, 'continue-card');
     expect(find.text('Deploy a scalable web app'), findsOneWidget);
     expect(find.text('Question 1 of 4'), findsOneWidget);
 
-    // A wrong answer is reported as such.
     await tapKey(tester, 'option-2');
     await tapKey(tester, 'sim-action');
     expect(find.text('Not quite'), findsOneWidget);
@@ -137,7 +135,6 @@ void main() {
     expect(appState.results.single.correct, 3);
     expect(appState.unreadCount, 2);
 
-    // Next Lab opens the following lab of the same career.
     await tapKey(tester, 'next-lab');
     expect(find.text('Secure access with IAM'), findsOneWidget);
     await answerLab(tester, 'cloud-2');

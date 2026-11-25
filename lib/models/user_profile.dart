@@ -24,7 +24,6 @@ class UserProfile {
   final String? countryCode;
   final String? photoPath;
 
-  /// Remote photo (Google account), used when there is no local photo.
   final String? photoUrl;
   final DateTime createdAt;
   final DateTime? updatedAt;
@@ -46,7 +45,6 @@ class UserProfile {
     return (parts.first[0] + parts.last[0]).toUpperCase();
   }
 
-  /// Share of optional profile fields that are filled (0-100).
   int get completeness {
     final fields = [
       name.isNotEmpty,

@@ -35,7 +35,6 @@ class CareerMatch {
   final int score;
   final bool tested;
 
-  /// Data used by the UI to explain the match in the current language.
   final int? performance;
   final int labsDone;
   final String? strongestSkill;
@@ -67,10 +66,6 @@ class RecommendationSnapshot {
       );
 }
 
-/// Local-first application state. The UI always reads the offline
-/// [LocalStore] (Hive). With a Firebase account, every change is also written
-/// to Firestore through [CloudStore], and cloud data is merged at sign-in so
-/// progress follows the user across devices.
 class AppState extends ChangeNotifier {
   AppState(
     this._prefs,
@@ -98,11 +93,8 @@ class AppState extends ChangeNotifier {
   List<RecommendationSnapshot> _history = [];
   List<PaymentTransaction> _transactions = [];
 
-  /// Completed courses: lab id ? completion date.
   Map<String, DateTime> _courses = {};
 
-  /// Welcome notification created for a profile that did not exist locally;
-  /// dropped if the cloud already has this user's data.
   String? _localWelcomeId;
 
   bool get isLoggedIn => _profile != null;
@@ -113,16 +105,25 @@ class AppState extends ChangeNotifier {
   }
 
   void _pruneDeletedContent() {
-    final removedResults = _results.where((r) => deletedCareerIds.contains(r.careerId)
-      || deletedLabIds.contains(r.labId)).map((r) => r.id).toSet();
+    final removedResults = _results
+        .where(
+          (r) =>
+              deletedCareerIds.contains(r.careerId) ||
+              deletedLabIds.contains(r.labId),
+        )
+        .map((r) => r.id)
+        .toSet();
     _results.removeWhere((r) => removedResults.contains(r.id));
     _history.removeWhere((h) => deletedCareerIds.contains(h.careerId));
     _courses.removeWhere((id, _) => deletedLabIds.contains(id));
-    _notifications.removeWhere((n) =>
-      removedResults.contains(n.resultId) ||
-      deletedLabIds.contains(n.data['labId']) ||
-      deletedCareerIds.contains(n.data['topCareerId']));
+    _notifications.removeWhere(
+      (n) =>
+          removedResults.contains(n.resultId) ||
+          deletedLabIds.contains(n.data['labId']) ||
+          deletedCareerIds.contains(n.data['topCareerId']),
+    );
   }
+
   UserProfile get profile => _profile!;
   List<LabResult> get results => List.unmodifiable(_results);
   List<AppNotification> get notifications => List.unmodifiable(_notifications);
@@ -131,10 +132,7 @@ class AppState extends ChangeNotifier {
   int get unreadCount => _notifications.where((n) => !n.read).length;
   List<PaymentTransaction> get transactions => List.unmodifiable(_transactions);
 
-  /// True when the account is a Firebase account synced with Firestore.
   bool get isCloudAccount => _auth.isCloud;
-
-  // ---------------------------------------------------------------- Auth
 
   String _newId() =>
       '${DateTime.now().microsecondsSinceEpoch}${_random.nextInt(9999)}';
@@ -145,7 +143,6 @@ class AppState extends ChangeNotifier {
     createdAt: DateTime.now(),
   );
 
-  /// Returns an error, or null on success.
   Future<AuthError?> register({
     required String name,
     required String email,
@@ -180,7 +177,6 @@ class AppState extends ChangeNotifier {
   Future<AuthError?> login(String email, String password) =>
       _signIn(() => _auth.signIn(email, password));
 
-  /// Returns [AuthError.cancelled] when the user closes the Google dialog.
   Future<AuthError?> signInWithGoogle() => _signIn(_auth.signInWithGoogle);
 
   Future<AuthError?> _signIn(Future<AuthUser> Function() action) async {
@@ -217,8 +213,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Loads this device's copy of the user's data. A missing profile is
-  /// created from the account (name and Google photo).
   void _openLocal(AuthUser user) {
     _user = user;
     _localWelcomeId = null;
@@ -266,8 +260,6 @@ class AppState extends ChangeNotifier {
     unawaited(_saveAll());
   }
 
-  /// Merges the Firestore copy into the local data, then uploads what the
-  /// cloud is missing (e.g. labs done offline or before using Firebase).
   Future<void> _syncWithCloud({bool notify = true}) async {
     final user = _user;
     if (user == null || !_auth.isCloud) return;
@@ -349,8 +341,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Uploads local data that [cloud] does not contain (everything when
-  /// [cloud] is null).
   void _pushToCloud(CloudSnapshot? cloud) {
     _pruneDeletedContent();
     final uid = _cloudUid;
@@ -427,8 +417,6 @@ class AppState extends ChangeNotifier {
   static String _historyId(RecommendationSnapshot snapshot) =>
       snapshot.createdAt.microsecondsSinceEpoch.toString();
 
-  /// Result document stored in Firestore: the full result plus the overall
-  /// score, so scores and time spent are readable in the console.
   Map<String, dynamic> _resultCloudJson(LabResult result) => {
     ...result.toJson(),
     'score': result.overall,
@@ -443,8 +431,6 @@ class AppState extends ChangeNotifier {
       fromJson(item as Map<String, dynamic>),
   ];
 
-  /// Moves data saved by older versions (one SharedPreferences blob per
-  /// user) into the offline database.
   void _migrateLegacyData(String email) {
     final legacyKey = 'cv_user_$email';
     final raw = _prefs.getString(legacyKey);
@@ -499,9 +485,6 @@ class AppState extends ChangeNotifier {
     _transactions.map((t) => t.toJson()).toList(),
   );
 
-  // ------------------------------------------------------------- Premium
-
-  /// End of the current Premium access, or null if it never existed.
   DateTime? get premiumUntil {
     DateTime? until;
     for (final t in _transactions) {
@@ -520,8 +503,6 @@ class AppState extends ChangeNotifier {
 
   bool isLabLocked(Lab lab) => lab.isPremium && !isPremium;
 
-  /// Pays [plan] with [payments] and extends Premium access. Returns the
-  /// recorded transaction; throws [PaymentException] on failure.
   Future<PaymentTransaction> buyPremium(
     PaymentService payments, {
     PremiumPlan plan = PremiumPlan.monthly,
@@ -572,8 +553,6 @@ class AppState extends ChangeNotifier {
     return transaction;
   }
 
-  // ------------------------------------------------------------- Profile
-
   Future<void> updateProfile(UserProfile profile) async {
     _profile = profile.copyWith(updatedAt: DateTime.now());
     await _saveProfile();
@@ -582,15 +561,14 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ------------------------------------------------------------- Results
-
   Future<LabResult> recordResult({
     required Career career,
     required Lab lab,
     required List<Set<int>> answers,
     required int durationSeconds,
   }) async {
-    if (deletedCareerIds.contains(career.id) || deletedLabIds.contains(lab.id)) {
+    if (deletedCareerIds.contains(career.id) ||
+        deletedLabIds.contains(lab.id)) {
       throw StateError('This career has been permanently deleted');
     }
     final perSkillTotal = <String, int>{};
@@ -630,13 +608,13 @@ class AppState extends ChangeNotifier {
     final top = recommendations.isEmpty ? null : recommendations.first;
     if (top != null) {
       _history.insert(
-      0,
-      RecommendationSnapshot(
-        careerId: top.career.id,
-        score: top.score,
-        createdAt: DateTime.now(),
-      ),
-    );
+        0,
+        RecommendationSnapshot(
+          careerId: top.career.id,
+          score: top.score,
+          createdAt: DateTime.now(),
+        ),
+      );
     }
 
     final improved =
@@ -665,10 +643,10 @@ class AppState extends ChangeNotifier {
       _cloud.saveResult(uid, result.id, _resultCloudJson(result));
       if (top != null) {
         _cloud.saveRecommendation(
-        uid,
-        _historyId(_history.first),
-        _history.first.toJson(),
-      );
+          uid,
+          _historyId(_history.first),
+          _history.first.toJson(),
+        );
       }
       _cloud.saveNotification(
         uid,
@@ -709,7 +687,6 @@ class AppState extends ChangeNotifier {
 
   int get totalLabs => careers.fold(0, (sum, c) => sum + c.labs.length);
 
-  /// Average of the best score of each completed lab of the career.
   int? careerAverage(Career career) {
     final bests = career.labs
         .map((lab) => bestResult(lab.id))
@@ -732,7 +709,6 @@ class AppState extends ChangeNotifier {
   int get totalMinutes =>
       (_results.fold(0, (sum, r) => sum + r.durationSeconds) / 60).round();
 
-  /// Average per skill across the best attempt of every completed lab.
   Map<String, int> get skillAverages {
     final totals = <String, List<int>>{};
     for (final lab in careers.expand((c) => c.labs)) {
@@ -753,8 +729,6 @@ class AppState extends ChangeNotifier {
     return Map.fromEntries(sorted);
   }
 
-  /// The next lab of the same career, or the first unfinished lab of the
-  /// best-matching career when the career is finished.
   (Career, Lab)? nextLab(String labId) {
     final found = findLab(labId);
     if (found == null) return null;
@@ -771,14 +745,11 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  // ------------------------------------------------------------- Courses
-
   bool isCourseCompleted(String labId) => _courses.containsKey(labId);
 
   int completedCourses(Career career) =>
       career.labs.where((lab) => isCourseCompleted(lab.id)).length;
 
-  /// Marks the course of [labId] as read (kept offline and in the cloud).
   Future<void> completeCourse(String labId) async {
     if (isCourseCompleted(labId)) return;
     final now = DateTime.now();
@@ -789,7 +760,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// First lab of the career that has not been completed yet.
   Lab? currentLab(Career career) {
     for (final lab in career.labs) {
       if (!isCompleted(lab.id)) return lab;
@@ -797,17 +767,14 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  // ------------------------------------------------------ Recommendations
-
-  /// Career match = 75% lab performance + 25% interest fit when the user
-  /// has tested the career, otherwise 60% of the interest fit only.
   List<CareerMatch> get matches {
     final catalogue = activeCareers;
     final list = catalogue.map(matchForCareer).toList();
     list.sort((a, b) {
       final byScore = b.score.compareTo(a.score);
       if (byScore != 0) return byScore;
-      return catalogue.indexWhere((c) => c.id == a.career.id)
+      return catalogue
+          .indexWhere((c) => c.id == a.career.id)
           .compareTo(catalogue.indexWhere((c) => c.id == b.career.id));
     });
     return list;
@@ -815,25 +782,25 @@ class AppState extends ChangeNotifier {
 
   CareerMatch matchForCareer(Career career) {
     final interests = _profile?.interests.toSet() ?? <String>{};
-      final related = interestsForCareer(career);
-      final shared = related.where(interests.contains).toList();
-      final interestScore = related.isEmpty
-          ? 0
-          : (shared.length * 100 / related.length).round();
-      final performance = careerAverage(career);
-      final tested = performance != null;
-      final score = tested
-          ? (performance * 0.75 + interestScore * 0.25).round()
-          : (interestScore * 0.6).round();
-      return CareerMatch(
-        career: career,
-        score: score,
-        tested: tested,
-        performance: performance,
-        labsDone: completedLabs(career),
-        strongestSkill: tested ? _strongestSkill(career) : null,
-        sharedInterests: shared,
-      );
+    final related = interestsForCareer(career);
+    final shared = related.where(interests.contains).toList();
+    final interestScore = related.isEmpty
+        ? 0
+        : (shared.length * 100 / related.length).round();
+    final performance = careerAverage(career);
+    final tested = performance != null;
+    final score = tested
+        ? (performance * 0.75 + interestScore * 0.25).round()
+        : (interestScore * 0.6).round();
+    return CareerMatch(
+      career: career,
+      score: score,
+      tested: tested,
+      performance: performance,
+      labsDone: completedLabs(career),
+      strongestSkill: tested ? _strongestSkill(career) : null,
+      sharedInterests: shared,
+    );
   }
 
   String? _strongestSkill(Career career) {
@@ -851,8 +818,6 @@ class AppState extends ChangeNotifier {
 
   double _avg(List<int> values) =>
       values.fold(0, (a, b) => a + b) / values.length;
-
-  // -------------------------------------------------------- Notifications
 
   Future<void> markRead(String id) async {
     final unread = _notifications.where((n) => n.id == id && !n.read);

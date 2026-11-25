@@ -10,7 +10,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'firebase_sync_test.dart' show FakeCloudAuth, MemoryCloudStore;
 import 'widget_test.dart' show buildApp, tapKey, useTallScreen;
 
-/// Stripe stand-in: succeeds (test card 4242) unless [error] is set.
 class FakePaymentService implements PaymentService {
   FakePaymentService({this.error});
 
@@ -81,14 +80,12 @@ void main() {
     );
     expect(state.notifications.first.read, isFalse);
 
-    // A second payment extends the current period.
     final second = await state.buyPremium(payments);
     expect(
       second.premiumUntil.difference(first.premiumUntil).inDays,
       PremiumPlan.monthly.days,
     );
 
-    // Stored offline: still Premium after a restart and after a reset.
     final restarted = AppState(prefs, store);
     expect(restarted.transactions, hasLength(2));
     expect(restarted.isPremium, isTrue);
@@ -215,7 +212,7 @@ void main() {
     await tapKey(tester, 'premium-buy');
     expect(payments.calls, 1);
     expect(state.isPremium, isTrue);
-    // Back on the lab, which now starts.
+
     expect(find.text(advanced.title), findsWidgets);
     expect(find.byKey(const Key('option-0')), findsOneWidget);
   });

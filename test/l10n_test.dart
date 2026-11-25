@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'widget_test.dart' show buildApp, tapKey, useTallScreen;
 
-/// Every translatable English string of the catalog.
 Set<String> englishContent() {
   setCatalogLanguage('en');
   final strings = <String>{...allInterests, ...studyLevels};

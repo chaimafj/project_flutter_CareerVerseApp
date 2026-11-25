@@ -51,8 +51,6 @@ class AdminStatistics {
   }
 }
 
-/// Authorization comes exclusively from /admins/{Firebase UID}, a document
-/// writable only through trusted Firebase tooling, never from the mobile app.
 class AdminProvider extends ChangeNotifier {
   AdminProvider(this._prefs, {bool enabled = false, this._onCatalogChanged}) {
     _restoreCatalogue();
@@ -235,7 +233,7 @@ class AdminProvider extends ChangeNotifier {
       throw StateError('Administrator profiles cannot be deleted');
     }
     final user = db.collection('users').doc(uid);
-    // The marker blocks offline clients from uploading the deleted data again.
+
     await user.set({'deleted': true, 'cleanupPending': true});
     for (final name in [
       'results',

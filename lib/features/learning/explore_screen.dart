@@ -40,7 +40,6 @@ String _categoryLabel(AppLocalizations loc, String key) => switch (key) {
   _ => loc.all,
 };
 
-/// "Explore" tab: search careers and browse them by category.
 class CareerExplorerScreen extends StatefulWidget {
   const CareerExplorerScreen({super.key, this.escoService});
 
@@ -126,9 +125,7 @@ class _CareerExplorerScreenState extends State<CareerExplorerScreen> {
         languageCode: language,
         offset: offset,
       );
-      if (!mounted ||
-          query != _query.trim() ||
-          language != _searchLanguage) {
+      if (!mounted || query != _query.trim() || language != _searchLanguage) {
         return;
       }
       final localTitles = careers.map((career) => career.title.toLowerCase());
@@ -147,9 +144,7 @@ class _CareerExplorerScreenState extends State<CareerExplorerScreen> {
         _isLoadingMoreEsco = false;
       });
     } on EscoApiException catch (error) {
-      if (!mounted ||
-          query != _query.trim() ||
-          language != _searchLanguage) {
+      if (!mounted || query != _query.trim() || language != _searchLanguage) {
         return;
       }
       setState(() {
@@ -241,7 +236,11 @@ class _CareerExplorerScreenState extends State<CareerExplorerScreen> {
         body: TabBarView(
           children: _categories.values.map((ids) {
             final list = activeCareers
-                .where((c) => (ids == _categories['All'] || ids.contains(c.id)) && _matchesQuery(c))
+                .where(
+                  (c) =>
+                      (ids == _categories['All'] || ids.contains(c.id)) &&
+                      _matchesQuery(c),
+                )
                 .toList();
             if (list.isEmpty &&
                 _escoResults.isEmpty &&
@@ -369,9 +368,9 @@ class EscoOccupationCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => Navigator.of(
-          context,
-        ).pushNamed('/esco-career', arguments: occupation),
+        onTap: () =>
+            Navigator.of(context)
+                .pushNamed('/esco-career', arguments: occupation),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
@@ -491,9 +490,8 @@ class CareerCard extends StatelessWidget {
                         career.salary,
                         state.profile.countryCode,
                         context.l10n,
-                        localeCode: Localizations.localeOf(
-                          context,
-                        ).languageCode,
+                        localeCode: Localizations.localeOf(context)
+                            .languageCode,
                       ),
                       icon: Icons.euro,
                     ),
@@ -535,7 +533,6 @@ class CareerCard extends StatelessWidget {
   }
 }
 
-/// "Labs" tab: every lab of every career, filterable by level and status.
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
 

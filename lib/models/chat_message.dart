@@ -1,4 +1,3 @@
-/// A button shown under an assistant answer that opens a screen.
 class ChatAction {
   const ChatAction({required this.label, required this.route, this.argument});
 
@@ -35,10 +34,8 @@ class ChatMessage {
   final String text;
   final DateTime createdAt;
 
-  /// Answer written by Gemini (otherwise by the offline assistant).
   final bool fromAi;
 
-  /// Gemini was configured but failed, so the offline assistant answered.
   final bool fallback;
   final List<ChatAction> actions;
 

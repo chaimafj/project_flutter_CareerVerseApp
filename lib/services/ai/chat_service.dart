@@ -15,11 +15,9 @@ class ChatException implements Exception {
   String toString() => 'ChatException: $message';
 }
 
-/// Remote AI model used by the assistant.
 abstract class ChatService {
   bool get isConfigured;
 
-  /// Returns the answer to the last message of [history].
   Future<String> reply({
     required String systemPrompt,
     required List<ChatMessage> history,
@@ -39,11 +37,6 @@ class UnavailableChatService implements ChatService {
   }) async => throw const ChatException('not configured');
 }
 
-/// Google Gemini through the `generateContent` REST API.
-///
-/// The key is given at build time (`GEMINI_API_KEY` in the
-/// `--dart-define-from-file` JSON). Without it, the app uses the offline
-/// assistant only.
 class GeminiChatService implements ChatService {
   GeminiChatService({
     this.apiKey = const String.fromEnvironment('GEMINI_API_KEY'),
@@ -56,7 +49,6 @@ class GeminiChatService implements ChatService {
 
   static const _api = 'https://generativelanguage.googleapis.com/v1beta';
 
-  /// Only the most recent turns are sent to keep requests small.
   static const maxTurns = 12;
 
   final String apiKey;

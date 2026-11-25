@@ -14,8 +14,6 @@ class EscoApiException implements Exception {
   String toString() => 'EscoApiException: $message';
 }
 
-/// Search and retrieve multilingual occupations from the European
-/// Commission's ESCO web service.
 class EscoCareerService {
   EscoCareerService({this._client});
 
@@ -52,7 +50,9 @@ class EscoCareerService {
       ];
       return EscoOccupationPage(
         occupations: occupations,
-        total: response['total'] is int ? response['total'] as int : occupations.length,
+        total: response['total'] is int
+            ? response['total'] as int
+            : occupations.length,
         offset: response['offset'] is int ? response['offset'] as int : offset,
         limit: response['limit'] is int ? response['limit'] as int : limit,
       );
@@ -78,10 +78,14 @@ class EscoCareerService {
     final http.Response response;
     try {
       final client = _client;
-      response = await (client == null
-              ? http.get(uri, headers: const {'Accept': 'application/json'})
-              : client.get(uri, headers: const {'Accept': 'application/json'}))
-          .timeout(_timeout);
+      response =
+          await (client == null
+                  ? http.get(uri, headers: const {'Accept': 'application/json'})
+                  : client.get(
+                      uri,
+                      headers: const {'Accept': 'application/json'},
+                    ))
+              .timeout(_timeout);
     } on TimeoutException {
       throw const EscoApiException('The ESCO request timed out.');
     } on http.ClientException catch (error) {

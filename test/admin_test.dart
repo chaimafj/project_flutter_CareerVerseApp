@@ -22,7 +22,8 @@ import 'firebase_sync_test.dart' show FakeCloudAuth, MemoryCloudStore;
 
 class DeletedStudentCloud extends MemoryCloudStore {
   @override
-  Future<CloudSnapshot?> load(String uid) async => const CloudSnapshot(deleted: true);
+  Future<CloudSnapshot?> load(String uid) async =>
+      const CloudSnapshot(deleted: true);
 }
 
 class MemoryAdmin extends AdminProvider {
@@ -81,79 +82,142 @@ void main() {
   test('permanent deletion removes built-ins and cached courses and prunes progress', () async {
     final store = MemoryLocalStore();
     final state = AppState(prefs, store);
-    await state.register(name: 'Test', email: 'test@example.test', password: 'secret123');
+    await state.register(
+      name: 'Test',
+      email: 'test@example.test',
+      password: 'secret123',
+    );
     final career = careerById('flutter')!;
     final lab = career.labs.first;
-    await state.recordResult(career: career, lab: lab, answers: const [], durationSeconds: 1);
+    await state.recordResult(
+      career: career,
+      lab: lab,
+      answers: const [],
+      durationSeconds: 1,
+    );
     await state.completeCourse(lab.id);
     expect(courseFor(lab.id), isNotNull);
-    await prefs.setString('managed_career_catalog_v1', jsonEncode([
-      {'id': 'flutter', 'deleted': true, 'labIds': career.labs.map((l) => l.id).toList()},
-    ]));
-    final provider = AdminProvider(prefs, onCatalogChanged: state.catalogChanged);
+    await prefs.setString(
+      'managed_career_catalog_v1',
+      jsonEncode([
+        {
+          'id': 'flutter',
+          'deleted': true,
+          'labIds': career.labs.map((l) => l.id).toList(),
+        },
+      ]),
+    );
+    final provider = AdminProvider(
+      prefs,
+      onCatalogChanged: state.catalogChanged,
+    );
     expect(careerById('flutter'), isNull);
     expect(findLab(lab.id), isNull);
     expect(courseFor(lab.id), isNull);
     expect(state.results, isEmpty);
     expect(state.isCourseCompleted(lab.id), isFalse);
     expect(state.notifications.any((n) => n.data['labId'] == lab.id), isFalse);
-    await expectLater(state.recordResult(
-      career: career, lab: lab, answers: const [], durationSeconds: 1,
-    ), throwsStateError);
+    await expectLater(
+      state.recordResult(
+        career: career,
+        lab: lab,
+        answers: const [],
+        durationSeconds: 1,
+      ),
+      throwsStateError,
+    );
     provider.dispose();
     state.dispose();
   });
 
-  test('career cleanup targets all linked records without deleting unrelated data', () {
-    for (final record in [
-      {'careerId': 'angular'},
-      {'labId': 'angular-1'},
-      {'data': {'labId': 'angular-1'}},
-      {'data': {'topCareerId': 'angular'}},
-      {'resultId': 'result-1'},
-    ]) {
-      expect(AdminProvider.referencesCareer(record, 'angular', {'angular-1'}, {'result-1'}), isTrue);
-    }
-    expect(AdminProvider.referencesCareer({'careerId': 'java', 'labId': 'java-1'},
-      'angular', {'angular-1'}, {'result-1'}), isFalse);
-  });
+  test(
+    'career cleanup targets all linked records without deleting unrelated data',
+    () {
+      for (final record in [
+        {'careerId': 'angular'},
+        {'labId': 'angular-1'},
+        {
+          'data': {'labId': 'angular-1'},
+        },
+        {
+          'data': {'topCareerId': 'angular'},
+        },
+        {'resultId': 'result-1'},
+      ]) {
+        expect(
+          AdminProvider.referencesCareer(
+            record,
+            'angular',
+            {'angular-1'},
+            {'result-1'},
+          ),
+          isTrue,
+        );
+      }
+      expect(
+        AdminProvider.referencesCareer(
+          {'careerId': 'java', 'labId': 'java-1'},
+          'angular',
+          {'angular-1'},
+          {'result-1'},
+        ),
+        isFalse,
+      );
+    },
+  );
 
-  test('deleted Firestore student cannot restore local data on sign-in', () async {
-    final store = MemoryLocalStore();
-    await store.write(LocalStore.profiles, 'test@example.test', {'name': 'Test',
-      'email': 'test@example.test', 'createdAt': DateTime.now().toIso8601String()});
-    final auth = FakeCloudAuth({'test@example.test': 'secret123'});
-    final cloud = DeletedStudentCloud();
-    final state = AppState(prefs, store, auth: auth, cloud: cloud);
-    expect(await state.login('test@example.test', 'secret123'), AuthError.noAccount);
-    expect(state.isLoggedIn, isFalse);
-    expect(auth.currentUser, isNull);
-    expect(store.read(LocalStore.profiles, 'test@example.test'), isNull);
-    expect(cloud.users, isEmpty);
-    state.dispose();
-  });
+  test(
+    'deleted Firestore student cannot restore local data on sign-in',
+    () async {
+      final store = MemoryLocalStore();
+      await store.write(LocalStore.profiles, 'test@example.test', {
+        'name': 'Test',
+        'email': 'test@example.test',
+        'createdAt': DateTime.now().toIso8601String(),
+      });
+      final auth = FakeCloudAuth({'test@example.test': 'secret123'});
+      final cloud = DeletedStudentCloud();
+      final state = AppState(prefs, store, auth: auth, cloud: cloud);
+      expect(
+        await state.login('test@example.test', 'secret123'),
+        AuthError.noAccount,
+      );
+      expect(state.isLoggedIn, isFalse);
+      expect(auth.currentUser, isNull);
+      expect(store.read(LocalStore.profiles, 'test@example.test'), isNull);
+      expect(cloud.users, isEmpty);
+      state.dispose();
+    },
+  );
 
-  testWidgets('permanent career deletion requires confirmation and supports cancellation', (tester) async {
-    useTallScreen(tester);
-    final state = AppState(prefs, MemoryLocalStore());
-    final admin = MemoryAdmin(prefs);
-    await tester.pumpWidget(buildApp(prefs, state, admin: admin));
-    await tester.pumpAndSettle();
-    appNavigatorKey.currentState!.pushNamed('/admin');
-    await tester.pumpAndSettle();
-    final button = find.byKey(const ValueKey('delete-career-cloud'));
-    await tester.ensureVisible(button);
-    await tester.tap(find.descendant(of: button, matching: find.byType(IconButton)));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(admin.deletedCareer, isNull);
-    await tester.tap(find.descendant(of: button, matching: find.byType(IconButton)));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Delete permanently'));
-    await tester.pumpAndSettle();
-    expect(admin.deletedCareer, 'cloud');
-  });
+  testWidgets(
+    'permanent career deletion requires confirmation and supports cancellation',
+    (tester) async {
+      useTallScreen(tester);
+      final state = AppState(prefs, MemoryLocalStore());
+      final admin = MemoryAdmin(prefs);
+      await tester.pumpWidget(buildApp(prefs, state, admin: admin));
+      await tester.pumpAndSettle();
+      appNavigatorKey.currentState!.pushNamed('/admin');
+      await tester.pumpAndSettle();
+      final button = find.byKey(const ValueKey('delete-career-cloud'));
+      await tester.ensureVisible(button);
+      await tester.tap(
+        find.descendant(of: button, matching: find.byType(IconButton)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(admin.deletedCareer, isNull);
+      await tester.tap(
+        find.descendant(of: button, matching: find.byType(IconButton)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete permanently'));
+      await tester.pumpAndSettle();
+      expect(admin.deletedCareer, 'cloud');
+    },
+  );
 
   test(
     'every built-in career can be edited with all courses and translations',
@@ -171,26 +235,33 @@ void main() {
     },
   );
 
-  test('English-only careers provide labs and courses in every app language', () {
-    final data = editableCareer('flutter');
-    final english = data['variants']['en'];
-    data['variants'] = {'en': english};
-    final managed = ManagedCareer.fromJson(data);
-    expect(managed.toJson()['variants'], hasLength(1));
-    managedCareers['flutter'] = managed;
-    for (final language in ['en', 'fr', 'ar']) {
-      setCatalogLanguage(language);
-      final career = careerById('flutter')!;
-      expect(career.title, english['title']);
-      expect(career.labs.first.title, english['labs'][0]['title']);
-      expect(courseFor(career.labs.first.id)!.intro,
-          english['courses'][career.labs.first.id]['intro']);
-    }
-    data['variants'] = {'fr': english};
-    expect(() => ManagedCareer.fromJson(data), throwsFormatException);
-  });
+  test(
+    'English-only careers provide labs and courses in every app language',
+    () {
+      final data = editableCareer('flutter');
+      final english = data['variants']['en'];
+      data['variants'] = {'en': english};
+      final managed = ManagedCareer.fromJson(data);
+      expect(managed.toJson()['variants'], hasLength(1));
+      managedCareers['flutter'] = managed;
+      for (final language in ['en', 'fr', 'ar']) {
+        setCatalogLanguage(language);
+        final career = careerById('flutter')!;
+        expect(career.title, english['title']);
+        expect(career.labs.first.title, english['labs'][0]['title']);
+        expect(
+          courseFor(career.labs.first.id)!.intro,
+          english['courses'][career.labs.first.id]['intro'],
+        );
+      }
+      data['variants'] = {'fr': english};
+      expect(() => ManagedCareer.fromJson(data), throwsFormatException);
+    },
+  );
 
-  testWidgets('publishing requires English only and keeps English validation', (tester) async {
+  testWidgets('publishing requires English only and keeps English validation', (
+    tester,
+  ) async {
     useTallScreen(tester);
     final state = AppState(prefs, MemoryLocalStore());
     final admin = MemoryAdmin(prefs);
@@ -198,20 +269,29 @@ void main() {
     data['variants'] = {'en': data['variants']['en']};
     await tester.pumpWidget(buildApp(prefs, state, admin: admin));
     await tester.pumpAndSettle();
-    appNavigatorKey.currentState!.push(MaterialPageRoute<void>(
-      builder: (_) => AdminCareerEditor(initial: data),
-    ));
+    appNavigatorKey.currentState!.push(
+      MaterialPageRoute<void>(builder: (_) => AdminCareerEditor(initial: data)),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Content in English'), findsOneWidget);
-    final title = find.widgetWithText(TextFormField, 'Flutter Mobile Developer');
+    final title = find.widgetWithText(
+      TextFormField,
+      'Flutter Mobile Developer',
+    );
     await tester.enterText(title, '');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('admin-publish')));
     await tester.pumpAndSettle();
     expect(admin.saved, isNull);
-    expect(find.text('Operation failed: Required text is missing'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Title').first, 'Angular Developer');
+    expect(
+      find.text('Operation failed: Required text is missing'),
+      findsOneWidget,
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Title').first,
+      'Angular Developer',
+    );
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('admin-publish')));

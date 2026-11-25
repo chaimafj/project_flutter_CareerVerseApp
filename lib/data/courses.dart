@@ -4,10 +4,7 @@ import '../models/course.dart';
 import 'catalog.dart';
 import 'managed_catalog.dart';
 
-/// Courses that prepare each lab (keyed by lab id). The text exists in each
-/// language with the same structure; examples (code, commands) are shared.
 const coursesEn = <String, Course>{
-  // ------------------------------------------------------------- Cloud
   'cloud-1': Course(
     labId: 'cloud-1',
     intro:
@@ -177,7 +174,6 @@ const coursesEn = <String, Course>{
     ],
   ),
 
-  // ------------------------------------------------------------ DevOps
   'devops-1': Course(
     labId: 'devops-1',
     intro:
@@ -341,7 +337,6 @@ const coursesEn = <String, Course>{
     ],
   ),
 
-  // ----------------------------------------------------------- Backend
   'backend-1': Course(
     labId: 'backend-1',
     intro:
@@ -505,7 +500,6 @@ const coursesEn = <String, Course>{
     ],
   ),
 
-  // ---------------------------------------------------------- Security
   'cyber-1': Course(
     labId: 'cyber-1',
     intro:
@@ -670,7 +664,6 @@ const coursesEn = <String, Course>{
   ),
 };
 
-/// Concrete examples shared by every language (one entry per section).
 const courseExamples = <String, List<String?>>{
   'cloud-1': [
     "Auto Scaling group\n"
@@ -817,7 +810,6 @@ const courseExamples = <String, List<String?>>{
   ],
 };
 
-/// Courses by language: the base courses plus those of every career pack.
 final coursesByLanguage = <String, Map<String, Course>>{
   'en': {...coursesEn, for (final pack in careerPacks) ...pack.coursesEn},
   'fr': {...coursesFr, for (final pack in careerPacks) ...pack.coursesFr},
@@ -831,8 +823,6 @@ final allCourseExamples = <String, List<String?>>{
 
 final _resolved = <String, Course?>{};
 
-/// Course of [labId] in the current catalog language (English fallback),
-/// with the shared examples attached.
 Course? courseFor(String labId) {
   if (deletedLabIds.contains(labId)) return null;
   for (final career in managedCareers.values) {
@@ -841,21 +831,21 @@ Course? courseFor(String labId) {
     }
   }
   return _resolved.putIfAbsent('$catalogLanguage/$labId', () {
-      final course =
-          coursesByLanguage[catalogLanguage]?[labId] ??
-          coursesByLanguage['en']![labId];
-      if (course == null) return null;
-      final examples = allCourseExamples[labId] ?? const [];
-      return Course(
-        labId: course.labId,
-        intro: course.intro,
-        sections: [
-          for (var i = 0; i < course.sections.length; i++)
-            course.sections[i].withExample(
-              i < examples.length ? examples[i] : null,
-            ),
-        ],
-        takeaways: course.takeaways,
-      );
-    });
+    final course =
+        coursesByLanguage[catalogLanguage]?[labId] ??
+        coursesByLanguage['en']![labId];
+    if (course == null) return null;
+    final examples = allCourseExamples[labId] ?? const [];
+    return Course(
+      labId: course.labId,
+      intro: course.intro,
+      sections: [
+        for (var i = 0; i < course.sections.length; i++)
+          course.sections[i].withExample(
+            i < examples.length ? examples[i] : null,
+          ),
+      ],
+      takeaways: course.takeaways,
+    );
+  });
 }

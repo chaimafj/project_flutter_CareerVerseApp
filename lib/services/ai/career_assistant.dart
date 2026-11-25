@@ -4,7 +4,6 @@ import '../../models/career.dart';
 import '../../models/chat_message.dart';
 import '../../providers/app_state.dart';
 
-/// An answer of the assistant with optional buttons.
 class AssistantAnswer {
   const AssistantAnswer(this.text, [this.actions = const []]);
 
@@ -26,68 +25,194 @@ enum _Intent {
   outlook,
 }
 
-/// Words (lower case, accents removed) that reveal what the user asks for,
-/// in English, French and Arabic. A trailing `*` matches any word ending.
 const _intentWords = <_Intent, List<String>>{
   _Intent.greeting: [
-    'hello', 'hi', 'hey', 'bonjour', 'salut', 'bonsoir', 'coucou', //
-    'مرحبا', 'السلام', 'اهلا', 'أهلا',
+    'hello',
+    'hi',
+    'hey',
+    'bonjour',
+    'salut',
+    'bonsoir',
+    'coucou',
+    'مرحبا',
+    'السلام',
+    'اهلا',
+    'أهلا',
   ],
   _Intent.thanks: ['merci', 'thanks', 'thank you', 'thx', 'شكرا'],
   _Intent.recommend: [
-    'recommand*', 'recommend*', 'conseil*', 'advice', 'advise', 'suggest*',
-    'quel metier', 'quelle carriere', 'which career', 'what career',
-    'which job', 'what job', 'convient', 'correspond*', 'suits me', 'suit me',
-    'fait pour moi', 'match*', 'orient*', 'choisir', 'choose', //
-    'ناسب', 'انصح', 'أنصح', 'توصي', 'اقترح', 'توجيه',
+    'recommand*',
+    'recommend*',
+    'conseil*',
+    'advice',
+    'advise',
+    'suggest*',
+    'quel metier',
+    'quelle carriere',
+    'which career',
+    'what career',
+    'which job',
+    'what job',
+    'convient',
+    'correspond*',
+    'suits me',
+    'suit me',
+    'fait pour moi',
+    'match*',
+    'orient*',
+    'choisir',
+    'choose',
+    'ناسب',
+    'انصح',
+    'أنصح',
+    'توصي',
+    'اقترح',
+    'توجيه',
   ],
   _Intent.progress: [
-    'progress*', 'progres', 'progression', 'score*', 'resultat*', 'result*',
-    'how am i', 'how i am doing', 'ou j en suis', 'ou en suis', 'bilan',
-    'stats', //
-    'تقدم', 'نتائج', 'نتيجة', 'مستواي',
+    'progress*',
+    'progres',
+    'progression',
+    'score*',
+    'resultat*',
+    'result*',
+    'how am i',
+    'how i am doing',
+    'ou j en suis',
+    'ou en suis',
+    'bilan',
+    'stats',
+    'تقدم',
+    'نتائج',
+    'نتيجة',
+    'مستواي',
   ],
   _Intent.next: [
-    'next', 'suivant*', 'prochain*', 'ensuite', 'commencer', 'start', 'begin',
-    'what should i do', 'what to do', 'que faire', 'quoi faire', 'que dois',
-    'par ou', 'continuer', 'continue', //
-    'التالي', 'ابدأ', 'أبدأ', 'ماذا افعل', 'ماذا أفعل', 'بعد ذلك',
+    'next',
+    'suivant*',
+    'prochain*',
+    'ensuite',
+    'commencer',
+    'start',
+    'begin',
+    'what should i do',
+    'what to do',
+    'que faire',
+    'quoi faire',
+    'que dois',
+    'par ou',
+    'continuer',
+    'continue',
+    'التالي',
+    'ابدأ',
+    'أبدأ',
+    'ماذا افعل',
+    'ماذا أفعل',
+    'بعد ذلك',
   ],
   _Intent.premium: [
-    'premium', 'abonnement*', 'subscri*', 'stripe', 'paiement', 'payment',
-    'prix', 'price', 'debloquer', 'unlock*', //
-    'بريميوم', 'اشتراك', 'دفع',
+    'premium',
+    'abonnement*',
+    'subscri*',
+    'stripe',
+    'paiement',
+    'payment',
+    'prix',
+    'price',
+    'debloquer',
+    'unlock*',
+    'بريميوم',
+    'اشتراك',
+    'دفع',
   ],
   _Intent.list: [
-    'liste', 'list', 'quels metiers', 'which careers', 'what careers',
-    'all careers', 'tous les metiers', 'metiers disponibles',
-    'careers available', 'available careers', 'combien de metiers', //
-    'المهن', 'الوظائف', 'قائمة',
+    'liste',
+    'list',
+    'quels metiers',
+    'which careers',
+    'what careers',
+    'all careers',
+    'tous les metiers',
+    'metiers disponibles',
+    'careers available',
+    'available careers',
+    'combien de metiers',
+    'المهن',
+    'الوظائف',
+    'قائمة',
   ],
   _Intent.salary: [
-    'salaire*', 'salary', 'salaries', 'gagn*', 'earn*', 'pay', 'paid', 'paye',
-    'remuneration', 'combien', 'how much', 'argent', 'money', //
-    'راتب', 'اجر', 'أجر', 'دخل',
+    'salaire*',
+    'salary',
+    'salaries',
+    'gagn*',
+    'earn*',
+    'pay',
+    'paid',
+    'paye',
+    'remuneration',
+    'combien',
+    'how much',
+    'argent',
+    'money',
+    'راتب',
+    'اجر',
+    'أجر',
+    'دخل',
   ],
   _Intent.skills: [
-    'competence*', 'skill*', 'outil*', 'tool*', 'technolog*', 'langage*',
-    'language*', 'apprend*', 'learn*', 'savoir', 'stack', //
-    'مهار', 'ادوات', 'أدوات', 'تعلم',
+    'competence*',
+    'skill*',
+    'outil*',
+    'tool*',
+    'technolog*',
+    'langage*',
+    'language*',
+    'apprend*',
+    'learn*',
+    'savoir',
+    'stack',
+    'مهار',
+    'ادوات',
+    'أدوات',
+    'تعلم',
   ],
   _Intent.education: [
-    'etude*', 'diplome*', 'study', 'studies', 'degree*', 'education',
-    'formation*', 'ecole*', 'school*', 'universit*', 'bac', //
-    'دراس', 'شهاد', 'تكوين', 'جامع',
+    'etude*',
+    'diplome*',
+    'study',
+    'studies',
+    'degree*',
+    'education',
+    'formation*',
+    'ecole*',
+    'school*',
+    'universit*',
+    'bac',
+    'دراس',
+    'شهاد',
+    'تكوين',
+    'جامع',
   ],
   _Intent.outlook: [
-    'avenir', 'futur*', 'outlook', 'debouche*', 'perspective*', 'in demand',
-    'embauche*', 'recrut*', 'hiring', 'job market', 'emploi*', //
-    'مستقبل', 'افاق', 'آفاق', 'سوق العمل',
+    'avenir',
+    'futur*',
+    'outlook',
+    'debouche*',
+    'perspective*',
+    'in demand',
+    'embauche*',
+    'recrut*',
+    'hiring',
+    'job market',
+    'emploi*',
+    'مستقبل',
+    'افاق',
+    'آفاق',
+    'سوق العمل',
   ],
 };
 
-/// Extra words pointing to each career (tools and titles are added
-/// automatically).
 const _careerWords = <String, List<String>>{
   'cloud': ['cloud', 'aws', 'azure', 'gcp', 'سحاب'],
   'devops': ['devops', 'dev ops', 'ci/cd', 'cicd', 'pipeline*'],
@@ -174,17 +299,13 @@ String _normalize(String text) {
   }
   return buffer
       .toString()
-      // Arabic diacritics (shadda, harakat) and tatweel.
       .replaceAll(RegExp('[\u064B-\u0652\u0640]'), '')
-      // "j'ai" must not be read as the word "ai" (AI).
       .replaceAll(RegExp(r"\bj'ai\b"), 'jai')
       .replaceAll(RegExp(r"['?!.,;:()«»“”؟،]"), ' ');
 }
 
 final _latin = RegExp(r'^[a-z0-9 /+\-]+$');
 
-/// Latin words must match whole words ("ai" is not in "salaire"); Arabic
-/// words may carry prefixes and suffixes, so they only need to be contained.
 bool _has(String text, String word) {
   final prefix = word.endsWith('*');
   final core = prefix ? word.substring(0, word.length - 1) : word;
@@ -194,8 +315,6 @@ bool _has(String text, String word) {
   return RegExp('(^|[^a-z0-9])${RegExp.escape(core)}$end').hasMatch(text);
 }
 
-/// Offline career assistant: answers from the catalog, the courses and the
-/// user's own progress. It is also the fallback when Gemini is unavailable.
 class LocalAssistant {
   LocalAssistant(this.state, this.loc, {this.formatSalary});
 
@@ -210,7 +329,6 @@ class LocalAssistant {
       if (entry.value.any((word) => _has(text, word))) entry.key,
   };
 
-  /// Career the message is about, if any.
   Career? findCareer(String message) {
     final text = _normalize(message);
     Career? best;
@@ -358,7 +476,6 @@ class LocalAssistant {
     return AssistantAnswer('${lines.join('\n')}\n\n${next.text}', next.actions);
   }
 
-  /// Next course or lab in [career], or in the best-matching unfinished one.
   AssistantAnswer _next(Career? career) {
     final candidates = career != null
         ? [career]
@@ -418,7 +535,6 @@ class LocalAssistant {
     [ChatAction(label: loc.chatOpenRecommendations, route: '/recommendations')],
   );
 
-  /// Buttons for the careers named in a Gemini answer.
   List<ChatAction> actionsFor(String reply) {
     final text = _normalize(reply);
     return [
@@ -427,7 +543,6 @@ class LocalAssistant {
     ].take(2).toList();
   }
 
-  /// Instructions and user context sent to Gemini with each question.
   String systemPrompt(String languageCode) {
     final profile = state.profile;
     final language = switch (languageCode) {

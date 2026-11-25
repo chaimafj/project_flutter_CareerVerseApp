@@ -13,7 +13,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'widget_test.dart' show buildApp;
 
-/// Firebase-like auth: one uid per email, shared by every "device".
 class FakeCloudAuth implements AuthService {
   FakeCloudAuth(this.accounts);
 
@@ -64,7 +63,6 @@ class FakeCloudAuth implements AuthService {
   Future<void> signOut() async => _current = null;
 }
 
-/// In-memory Firestore stand-in.
 class MemoryCloudStore implements CloudStore {
   final users = <String, Map<String, dynamic>>{};
   final docs = <String, Map<String, Map<String, dynamic>>>{};
@@ -175,7 +173,7 @@ void main() {
     expect(results.single['score'], state.results.single.overall);
     expect(results.single['durationSeconds'], 60);
     expect(cloud.docs['$uid/recommendations'], hasLength(1));
-    // Welcome + "Your recommendations are ready!"
+
     expect(cloud.docs['$uid/notifications'], hasLength(2));
   });
 
@@ -192,7 +190,7 @@ void main() {
     expect(tablet.profile.university, 'ESPRIT');
     expect(tablet.results.map((r) => r.id), [phone.results.single.id]);
     expect(tablet.recommendationHistory, hasLength(1));
-    // No duplicated welcome notification, read state is kept.
+
     expect(tablet.notifications, hasLength(2));
     expect(tablet.unreadCount, 0);
     expect(tablet.isCompleted('cloud-1'), isTrue);
@@ -202,7 +200,7 @@ void main() {
     final store = MemoryLocalStore();
     final state = device(store);
     await state.register(name: 'Sara', email: 'sara@x.com', password: 'p');
-    cloud.docs.clear(); // simulate writes that never reached the server
+    cloud.docs.clear();
     cloud.offline = true;
     await state.logout();
     expect(await state.login('sara@x.com', 'p'), isNull);

@@ -1,4 +1,3 @@
-/// Premium offer sold in the app (Stripe test mode).
 class PremiumPlan {
   const PremiumPlan({
     required this.id,
@@ -11,7 +10,6 @@ class PremiumPlan {
   final int amountCents;
   final String currency;
 
-  /// Premium access granted by one payment.
   final int days;
 
   static const monthly = PremiumPlan(
@@ -27,9 +25,6 @@ class PremiumPlan {
   }
 }
 
-/// A successful payment, stored offline (Hive) and in Firestore
-/// (`users/{uid}/transactions/{id}`). Premium access is derived from these
-/// records, so it follows the user on every device.
 class PaymentTransaction {
   const PaymentTransaction({
     required this.id,
@@ -45,7 +40,6 @@ class PaymentTransaction {
     this.testMode = true,
   });
 
-  /// Stripe PaymentIntent id (`pi_...`).
   final String id;
   final String plan;
   final int amountCents;

@@ -1,8 +1,6 @@
 import '../../models/course.dart';
 
-// French version of the courses (same structure as `coursesEn`).
 const coursesFr = <String, Course>{
-  // ------------------------------------------------------------- Cloud
   'cloud-1': Course(
     labId: 'cloud-1',
     intro:
@@ -180,7 +178,6 @@ const coursesFr = <String, Course>{
     ],
   ),
 
-  // ------------------------------------------------------------ DevOps
   'devops-1': Course(
     labId: 'devops-1',
     intro:
@@ -354,7 +351,6 @@ const coursesFr = <String, Course>{
     ],
   ),
 
-  // ----------------------------------------------------------- Backend
   'backend-1': Course(
     labId: 'backend-1',
     intro:
@@ -529,7 +525,6 @@ const coursesFr = <String, Course>{
     ],
   ),
 
-  // ---------------------------------------------------------- Security
   'cyber-1': Course(
     labId: 'cyber-1',
     intro:

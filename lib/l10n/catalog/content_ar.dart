@@ -1,4 +1,3 @@
-// Arabic translations of the career catalog content (keys are the English source strings).
 const contentAr = <String, String>{
   "Cloud Engineer": "مهندس سحابة",
   "Design, deploy and operate scalable infrastructure on AWS.":

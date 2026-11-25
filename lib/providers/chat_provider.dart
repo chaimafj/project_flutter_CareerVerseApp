@@ -9,10 +9,6 @@ import '../services/ai/career_assistant.dart';
 import '../services/ai/chat_service.dart';
 import 'app_state.dart';
 
-/// Conversation with the career assistant, kept on the device per user.
-///
-/// Questions go to Gemini when a key is configured; otherwise (or when the
-/// request fails) the offline [LocalAssistant] answers.
 class ChatProvider extends ChangeNotifier {
   ChatProvider(this._prefs, {this.service = const UnavailableChatService()});
 
@@ -30,7 +26,6 @@ class ChatProvider extends ChangeNotifier {
 
   String _key(String owner) => 'chat_${owner.toLowerCase()}';
 
-  /// Loads the conversation of [owner] (the user email).
   void open(String owner) {
     if (_owner == owner) return;
     _owner = owner;
@@ -81,11 +76,7 @@ class ChatProvider extends ChangeNotifier {
     notifyListeners();
     await _save();
 
-    final assistant = LocalAssistant(
-      state,
-      loc,
-      formatSalary: formatSalary,
-    );
+    final assistant = LocalAssistant(state, loc, formatSalary: formatSalary);
     ChatMessage answer;
     if (service.isConfigured) {
       try {
@@ -128,13 +119,11 @@ class ChatProvider extends ChangeNotifier {
     );
   }
 
-  /// Gemini expects the conversation to start with a user turn.
   List<ChatMessage> _history() {
     final start = _messages.indexWhere((message) => message.isUser);
     return start < 0 ? const [] : _messages.sublist(start);
   }
 
-  /// Removes the Markdown that Gemini may still produce.
   static String _plain(String text) => text
       .replaceAllMapped(RegExp(r'\*\*(.+?)\*\*'), (m) => m[1]!)
       .replaceAllMapped(RegExp(r'^#{1,6}\s*', multiLine: true), (_) => '')

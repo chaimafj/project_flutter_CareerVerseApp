@@ -30,11 +30,17 @@ class AdminScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           centerTitle: false,
-          title: Text(loc.adminTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
+          title: Text(
+            loc.adminTitle,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
           actions: [
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 16),
-              child: Icon(Icons.verified_user_outlined, color: Theme.of(context).colorScheme.primary),
+              child: Icon(
+                Icons.verified_user_outlined,
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
           ],
           bottom: TabBar(
@@ -44,13 +50,27 @@ class AdminScreen extends StatelessWidget {
               color: Theme.of(context).colorScheme.primaryContainer,
               borderRadius: BorderRadius.circular(16),
             ),
-            indicatorPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            indicatorPadding: const EdgeInsets.symmetric(
+              horizontal: 4,
+              vertical: 6,
+            ),
             labelColor: Theme.of(context).colorScheme.onPrimaryContainer,
-            unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
+            unselectedLabelColor: Theme.of(context)
+                .colorScheme
+                .onSurfaceVariant,
             tabs: [
-              Tab(icon: const Icon(Icons.dashboard_customize_outlined, size: 20), text: loc.adminContent),
-              Tab(icon: const Icon(Icons.people_outline, size: 20), text: loc.adminStudents),
-              Tab(icon: const Icon(Icons.insights_outlined, size: 20), text: loc.adminStatistics),
+              Tab(
+                icon: const Icon(Icons.dashboard_customize_outlined, size: 20),
+                text: loc.adminContent,
+              ),
+              Tab(
+                icon: const Icon(Icons.people_outline, size: 20),
+                text: loc.adminStudents,
+              ),
+              Tab(
+                icon: const Icon(Icons.insights_outlined, size: 20),
+                text: loc.adminStatistics,
+              ),
             ],
           ),
         ),
@@ -77,8 +97,6 @@ class AdminScreen extends StatelessWidget {
   }
 }
 
-/// Use the same localized careers/courses as the student app to prepare a
-/// complete editable document without altering the global language.
 Map<String, dynamic> editableCareer(String id) {
   final managed = managedCareers[id];
   if (managed != null) return managed.toJson();
@@ -128,17 +146,27 @@ class _ContentTab extends StatelessWidget {
         ),
         Row(
           children: [
-            Expanded(child: AdminMetric(icon: Icons.work_outline, label: loc.adminPublished, value: '${activeCareers.length}')),
+            Expanded(
+              child: AdminMetric(
+                icon: Icons.work_outline,
+                label: loc.adminPublished,
+                value: '${activeCareers.length}',
+              ),
+            ),
             const SizedBox(width: 12),
-            Expanded(child: AdminMetric(icon: Icons.archive_outlined, label: loc.adminArchived, value: '${careers.length - activeCareers.length}')),
+            Expanded(
+              child: AdminMetric(
+                icon: Icons.archive_outlined,
+                label: loc.adminArchived,
+                value: '${careers.length - activeCareers.length}',
+              ),
+            ),
           ],
         ),
         FilledButton.icon(
           key: const Key('admin-add-career'),
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const AdminCareerEditor(),
-            ),
+            MaterialPageRoute<void>(builder: (_) => const AdminCareerEditor()),
           ),
           icon: const Icon(Icons.add),
           label: Text(loc.adminAddCareer),
@@ -148,91 +176,123 @@ class _ContentTab extends StatelessWidget {
           AdminPanel(
             padding: EdgeInsets.zero,
             child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            leading: CircleAvatar(
-              backgroundColor: career.color.withValues(alpha: 0.12),
-              child: Icon(career.icon, color: career.color),
-            ),
-            title: Text(career.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 8),
-                Text('${career.labs.length} ${loc.labs} · ${career.labs.length} ${loc.courseLabel}'),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: isCareerArchived(career.id)
-                        ? Theme.of(context).colorScheme.surfaceContainerHighest
-                        : Theme.of(context).colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(20),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
+              leading: CircleAvatar(
+                backgroundColor: career.color.withValues(alpha: 0.12),
+                child: Icon(career.icon, color: career.color),
+              ),
+              title: Text(
+                career.title,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 8),
+                  Text(
+                    '${career.labs.length} ${loc.labs} · ${career.labs.length} ${loc.courseLabel}',
                   ),
-                  child: Text(
-                    isCareerArchived(career.id) ? loc.adminArchived : loc.adminPublished,
-                    style: Theme.of(context).textTheme.labelSmall,
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isCareerArchived(career.id)
+                          ? Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerHighest
+                          : Theme.of(context).colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      isCareerArchived(career.id)
+                          ? loc.adminArchived
+                          : loc.adminPublished,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => AdminCareerEditor(
-                  initial: editableCareer(career.id),
+                ],
+              ),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      AdminCareerEditor(initial: editableCareer(career.id)),
                 ),
               ),
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AdminDeleteButton(
-                  key: ValueKey('delete-career-${career.id}'),
-                  message: loc.adminDeleteCareerMessage(career.title),
-                  onDelete: () => admin.deleteCareer(career.id),
-                ),
-                IconButton(
-              tooltip: loc.adminArchive,
-              icon: Icon(
-                managedCareers[career.id]?.archived == true
-                    ? Icons.unarchive_outlined
-                    : Icons.archive_outlined,
-              ),
-              onPressed: () async {
-                final archived = managedCareers[career.id]?.archived == true;
-                final confirmed = await showDialog<bool>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: Text(loc.adminArchive),
-                    content: Text(loc.adminArchiveHelp),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, false),
-                        child: Text(loc.cancel),
-                      ),
-                      FilledButton(
-                        onPressed: () => Navigator.pop(context, true),
-                        child: Text(loc.saveChanges),
-                      ),
-                    ],
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AdminDeleteButton(
+                    key: ValueKey('delete-career-${career.id}'),
+                    message: loc.adminDeleteCareerMessage(career.title),
+                    onDelete: () => admin.deleteCareer(career.id),
                   ),
-                );
-                if (confirmed != true || !context.mounted) return;
-                try {
-                  final data = editableCareer(career.id);
-                  data['archived'] = !archived;
-                  await admin.saveCareer(ManagedCareer.fromJson(data));
-                } on FirebaseException catch (error) {
-                  if (context.mounted) showError(context, loc.adminOperationError(error.message ?? error.code));
-                } on FormatException catch (error) {
-                  if (context.mounted) showError(context, loc.adminOperationError(error.message));
-                } on StateError catch (error) {
-                  if (context.mounted) showError(context, loc.adminOperationError(error.message));
-                }
-              },
+                  IconButton(
+                    tooltip: loc.adminArchive,
+                    icon: Icon(
+                      managedCareers[career.id]?.archived == true
+                          ? Icons.unarchive_outlined
+                          : Icons.archive_outlined,
+                    ),
+                    onPressed: () async {
+                      final archived =
+                          managedCareers[career.id]?.archived == true;
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text(loc.adminArchive),
+                          content: Text(loc.adminArchiveHelp),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, false),
+                              child: Text(loc.cancel),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.pop(context, true),
+                              child: Text(loc.saveChanges),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (confirmed != true || !context.mounted) return;
+                      try {
+                        final data = editableCareer(career.id);
+                        data['archived'] = !archived;
+                        await admin.saveCareer(ManagedCareer.fromJson(data));
+                      } on FirebaseException catch (error) {
+                        if (context.mounted) {
+                          showError(
+                            context,
+                            loc.adminOperationError(
+                              error.message ?? error.code,
+                            ),
+                          );
+                        }
+                      } on FormatException catch (error) {
+                        if (context.mounted) {
+                          showError(
+                            context,
+                            loc.adminOperationError(error.message),
+                          );
+                        }
+                      } on StateError catch (error) {
+                        if (context.mounted) {
+                          showError(
+                            context,
+                            loc.adminOperationError(error.message),
+                          );
+                        }
+                      }
+                    },
+                  ),
+                ],
+              ),
             ),
-              ],
-            ),
-          ),
           ),
       ],
     );
@@ -267,7 +327,9 @@ class _StudentsTabState extends State<_StudentsTab> {
         if (snapshot.hasError) {
           return Center(
             child: TextButton(
-              onPressed: () => setState(() => _students = context.read<AdminProvider>().students()),
+              onPressed: () => setState(
+                () => _students = context.read<AdminProvider>().students(),
+              ),
               child: Text(loc.adminOperationError('${snapshot.error}')),
             ),
           );
@@ -289,44 +351,74 @@ class _StudentsTabState extends State<_StudentsTab> {
                 description: loc.adminStudentHelp,
               ),
               if (students.isEmpty)
-                AdminPanel(child: Column(
-                  children: [
-                    Icon(Icons.people_outline, size: 48, color: Theme.of(context).colorScheme.primary),
-                    const SizedBox(height: 16),
-                    Text(loc.adminNoStudents, textAlign: TextAlign.center),
-                  ],
-                )),
+                AdminPanel(
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.people_outline,
+                        size: 48,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(loc.adminNoStudents, textAlign: TextAlign.center),
+                    ],
+                  ),
+                ),
               for (final student in students)
                 AdminPanel(
                   padding: EdgeInsets.zero,
                   child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  leading: CircleAvatar(
-                    backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                    foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
-                    child: Text(student.profile.initials),
-                  ),
-                  title: Text(student.profile.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text(student.profile.email),
-                  trailing: AdminDeleteButton(
-                    key: ValueKey('delete-student-${student.uid}'),
-                    message: loc.adminDeleteStudentMessage(student.profile.name),
-                    onDelete: () async {
-                      await context.read<AdminProvider>().deleteStudent(student.uid);
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    leading: CircleAvatar(
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .primaryContainer,
+                      foregroundColor: Theme.of(context)
+                          .colorScheme
+                          .onPrimaryContainer,
+                      child: Text(student.profile.initials),
+                    ),
+                    title: Text(
+                      student.profile.name,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(student.profile.email),
+                    trailing: AdminDeleteButton(
+                      key: ValueKey('delete-student-${student.uid}'),
+                      message: loc.adminDeleteStudentMessage(
+                        student.profile.name,
+                      ),
+                      onDelete: () async {
+                        await context.read<AdminProvider>().deleteStudent(
+                          student.uid,
+                        );
+                        if (mounted) {
+                          setState(
+                            () => _students = context
+                                .read<AdminProvider>()
+                                .students(),
+                          );
+                        }
+                      },
+                    ),
+                    onTap: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => _StudentEditor(student: student),
+                        ),
+                      );
                       if (mounted) {
-                        setState(() => _students = context.read<AdminProvider>().students());
+                        setState(
+                          () => _students = context
+                              .read<AdminProvider>()
+                              .students(),
+                        );
                       }
                     },
                   ),
-                  onTap: () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => _StudentEditor(student: student),
-                      ),
-                    );
-                    if (mounted) setState(() => _students = context.read<AdminProvider>().students());
-                  },
-                ),
                 ),
             ],
           ),
@@ -357,7 +449,9 @@ class _StudentEditorState extends State<_StudentEditor> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _statistics ??= context.read<AdminProvider>().studentStatistics(widget.student.uid);
+    _statistics ??= context.read<AdminProvider>().studentStatistics(
+      widget.student.uid,
+    );
   }
 
   @override
@@ -376,7 +470,9 @@ class _StudentEditorState extends State<_StudentEditor> {
             TextFormField(
               initialValue: _name,
               decoration: InputDecoration(labelText: loc.fullName),
-              validator: (value) => value == null || value.trim().isEmpty ? loc.validationRequired : null,
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? loc.validationRequired
+                  : null,
               onChanged: (value) => _name = value.trim(),
             ),
             TextFormField(
@@ -408,46 +504,74 @@ class _StudentEditorState extends State<_StudentEditor> {
                 }
                 if (snapshot.hasError) {
                   return TextButton(
-                    onPressed: () => setState(() => _statistics = context.read<AdminProvider>().studentStatistics(widget.student.uid)),
+                    onPressed: () => setState(
+                      () => _statistics = context
+                          .read<AdminProvider>()
+                          .studentStatistics(widget.student.uid),
+                    ),
                     child: Text(loc.adminOperationError('${snapshot.error}')),
                   );
                 }
                 final stats = snapshot.data!;
                 return Column(
                   children: [
-                    ListTile(title: Text(loc.adminAttempts), trailing: Text('${stats.attempts}')),
-                    ListTile(title: Text(loc.adminAverage), trailing: Text(stats.average == null ? '--' : '${stats.average!.toStringAsFixed(1)}%')),
+                    ListTile(
+                      title: Text(loc.adminAttempts),
+                      trailing: Text('${stats.attempts}'),
+                    ),
+                    ListTile(
+                      title: Text(loc.adminAverage),
+                      trailing: Text(
+                        stats.average == null
+                            ? '--'
+                            : '${stats.average!.toStringAsFixed(1)}%',
+                      ),
+                    ),
                   ],
                 );
               },
             ),
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: _saving ? null : () async {
-                if (!_form.currentState!.validate()) return;
-                setState(() => _saving = true);
-                try {
-                  await context.read<AdminProvider>().saveStudent(
-                    AdminStudent(
-                      uid: widget.student.uid,
-                      profile: widget.student.profile.copyWith(
-                        name: _name,
-                        university: _university,
-                        bio: _bio,
-                        studyLevel: _studyLevel,
-                        specialty: _specialty,
-                      ),
-                    ),
-                  );
-                  if (context.mounted) Navigator.pop(context);
-                } on FirebaseException catch (error) {
-                  if (context.mounted) showError(context, loc.adminOperationError(error.message ?? error.code));
-                } on StateError catch (error) {
-                  if (context.mounted) showError(context, loc.adminOperationError(error.message));
-                } finally {
-                  if (mounted) setState(() => _saving = false);
-                }
-              },
+              onPressed: _saving
+                  ? null
+                  : () async {
+                      if (!_form.currentState!.validate()) return;
+                      setState(() => _saving = true);
+                      try {
+                        await context.read<AdminProvider>().saveStudent(
+                          AdminStudent(
+                            uid: widget.student.uid,
+                            profile: widget.student.profile.copyWith(
+                              name: _name,
+                              university: _university,
+                              bio: _bio,
+                              studyLevel: _studyLevel,
+                              specialty: _specialty,
+                            ),
+                          ),
+                        );
+                        if (context.mounted) Navigator.pop(context);
+                      } on FirebaseException catch (error) {
+                        if (context.mounted) {
+                          showError(
+                            context,
+                            loc.adminOperationError(
+                              error.message ?? error.code,
+                            ),
+                          );
+                        }
+                      } on StateError catch (error) {
+                        if (context.mounted) {
+                          showError(
+                            context,
+                            loc.adminOperationError(error.message),
+                          );
+                        }
+                      } finally {
+                        if (mounted) setState(() => _saving = false);
+                      }
+                    },
               child: Text(loc.saveChanges),
             ),
           ],
@@ -501,29 +625,44 @@ class _StatisticsTabState extends State<_StatisticsTab> {
                   return Wrap(
                     spacing: 12,
                     children: [
-                      SizedBox(width: width, child: AdminMetric(
-                        icon: Icons.school_outlined,
-                        label: loc.adminStudents,
-                        value: '${stats.students}',
-                      )),
-                      SizedBox(width: width, child: AdminMetric(
-                        icon: Icons.science_outlined,
-                        label: loc.adminAttempts,
-                        value: '${stats.attempts}',
-                      )),
-                      SizedBox(width: width, child: AdminMetric(
-                        icon: Icons.trending_up,
-                        label: loc.adminAverage,
-                        value: stats.average == null ? '--' : '${stats.average!.toStringAsFixed(1)}%',
-                        progress: stats.average == null ? null : stats.average! / 100,
-                      )),
+                      SizedBox(
+                        width: width,
+                        child: AdminMetric(
+                          icon: Icons.school_outlined,
+                          label: loc.adminStudents,
+                          value: '${stats.students}',
+                        ),
+                      ),
+                      SizedBox(
+                        width: width,
+                        child: AdminMetric(
+                          icon: Icons.science_outlined,
+                          label: loc.adminAttempts,
+                          value: '${stats.attempts}',
+                        ),
+                      ),
+                      SizedBox(
+                        width: width,
+                        child: AdminMetric(
+                          icon: Icons.trending_up,
+                          label: loc.adminAverage,
+                          value: stats.average == null
+                              ? '--'
+                              : '${stats.average!.toStringAsFixed(1)}%',
+                          progress: stats.average == null
+                              ? null
+                              : stats.average! / 100,
+                        ),
+                      ),
                     ],
                   );
                 },
               ),
             ],
             OutlinedButton.icon(
-              onPressed: () => setState(() => _statistics = context.read<AdminProvider>().statistics()),
+              onPressed: () => setState(
+                () => _statistics = context.read<AdminProvider>().statistics(),
+              ),
               icon: const Icon(Icons.refresh),
               label: Text(loc.escoRetry),
             ),

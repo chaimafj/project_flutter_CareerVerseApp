@@ -3,8 +3,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-/// AdMob integration using Google's official **test** ad units only.
-/// Ads are disabled on unsupported platforms (web, desktop, unit tests).
 class AdService {
   AdService({bool? enabled}) : enabled = enabled ?? _isMobile;
 
@@ -15,8 +13,6 @@ class AdService {
   InterstitialAd? _interstitial;
   bool _initialized = false;
 
-  // https://developers.google.com/admob/android/test-ads
-  // https://developers.google.com/admob/ios/test-ads
   static String get bannerUnitId => Platform.isAndroid
       ? 'ca-app-pub-3940256099942544/9214589741'
       : 'ca-app-pub-3940256099942544/2435281174';
@@ -50,8 +46,6 @@ class AdService {
     );
   }
 
-  /// Shows the interstitial if one is ready, then calls [onDone] once it is
-  /// closed. [onDone] is called immediately when no ad is available.
   void showInterstitial({required VoidCallback onDone}) {
     final ad = _interstitial;
     if (!enabled || ad == null) {

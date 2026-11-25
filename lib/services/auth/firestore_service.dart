@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
-/// Everything stored in the cloud for one user.
 class CloudSnapshot {
   const CloudSnapshot({
     this.profile,
@@ -22,15 +21,10 @@ class CloudSnapshot {
   final List<Map<String, dynamic>> notifications;
   final List<Map<String, dynamic>> transactions;
 
-  /// Completed courses: `{labId, completedAt}`.
   final List<Map<String, dynamic>> courses;
 }
 
-/// Cloud copy of the user data. Writes are fire-and-forget: Firestore queues
-/// them while offline, and the local Hive store stays the source used by
-/// the UI.
 abstract class CloudStore {
-  /// Returns null when the cloud cannot be reached.
   Future<CloudSnapshot?> load(String uid);
 
   void saveProfile(String uid, Map<String, dynamic> profile);
@@ -38,7 +32,6 @@ abstract class CloudStore {
   void saveRecommendation(String uid, String id, Map<String, dynamic> data);
   void saveNotification(String uid, String id, Map<String, dynamic> data);
 
-  /// Payment record (write-once in the security rules).
   void saveTransaction(String uid, String id, Map<String, dynamic> data);
   void saveCourse(String uid, String labId, Map<String, dynamic> data);
   void deleteNotifications(String uid, Iterable<String> ids);
@@ -50,7 +43,6 @@ abstract class CloudStore {
   });
 }
 
-/// Used when Firebase is not available (desktop, tests).
 class NoCloudStore implements CloudStore {
   const NoCloudStore();
 
@@ -79,9 +71,6 @@ class NoCloudStore implements CloudStore {
   }) {}
 }
 
-/// Firestore layout:
-/// `users/{uid}` (profile) with sub-collections `results`,
-/// `recommendations`, `notifications`, `transactions` and `courses`.
 class FirestoreService implements CloudStore {
   FirestoreService({FirebaseFirestore? firestore})
     : _db = firestore ?? FirebaseFirestore.instance;
@@ -168,8 +157,6 @@ class FirestoreService implements CloudStore {
         () => _user(uid).collection(notifications).doc(id).set(data),
       );
 
-  /// Also copies the premium end date to `users/{uid}` so the status is
-  /// visible in the console.
   @override
   void saveTransaction(String uid, String id, Map<String, dynamic> data) =>
       _run('transaction', () async {

@@ -3,9 +3,6 @@ import 'dart:typed_data';
 
 import 'package:hive_ce/hive.dart';
 
-/// Offline database for user data (profile, lab results, recommendation
-/// history and notifications). Each collection stores one JSON document per
-/// user, so everything stays available without network.
 abstract class LocalStore {
   static const profiles = 'profiles';
   static const labResults = 'lab_results';
@@ -22,7 +19,6 @@ abstract class LocalStore {
     courses,
   ];
 
-  /// Decoded JSON document of [owner] in [collection], or null.
   Object? read(String collection, String owner);
 
   Future<void> write(String collection, String owner, Object? json);
@@ -35,8 +31,6 @@ class HiveLocalStore implements LocalStore {
 
   final Map<String, Box<String>> _boxes;
 
-  /// Opens the boxes stored in [directory]. With [inMemory], nothing is
-  /// written to disk (used by tests).
   static Future<HiveLocalStore> open({
     String? directory,
     bool inMemory = false,

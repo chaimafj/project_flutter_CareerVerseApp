@@ -25,7 +25,6 @@ import 'providers/locale_provider.dart';
 import 'providers/theme_provider.dart';
 import 'utils/app_theme.dart';
 
-/// Used to open screens from notification taps.
 final appNavigatorKey = GlobalKey<NavigatorState>();
 
 class CareerVerseApp extends StatelessWidget {
@@ -36,7 +35,6 @@ class CareerVerseApp extends StatelessWidget {
     final loggedIn = context.read<AppState>().isLoggedIn;
     return Consumer2<ThemeProvider, LocaleProvider>(
       builder: (context, themeProvider, localeProvider, _) {
-        // Career content (titles, labs, questions) follows the app language.
         setCatalogLanguage(localeProvider.locale.languageCode);
         return MaterialApp(
           navigatorKey: appNavigatorKey,

@@ -53,13 +53,11 @@ class Lab {
   int get expectedSeconds => questions.length * secondsPerQuestion;
   int get minutes => (expectedSeconds / 60).ceil() + 2;
 
-  /// Advanced labs need a Premium subscription.
   bool get isPremium => level == 'Advanced';
 
   List<String> get skills =>
       questions.map((question) => question.skill).toSet().toList();
 
-  /// Level stays untranslated: it is used as a filter key.
   Lab translate(String Function(String) t) => Lab(
     id: id,
     title: t(title),
@@ -105,7 +103,6 @@ class Career {
 
   int get totalMinutes => labs.fold(0, (sum, lab) => sum + lab.minutes);
 
-  /// Tags stay untranslated: they are matched against user interests.
   Career translate(String Function(String) t) => Career(
     id: id,
     title: t(title),

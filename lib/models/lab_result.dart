@@ -21,7 +21,6 @@ class LabResult {
   final int durationSeconds;
   final int expectedSeconds;
 
-  /// Percentage of correct answers per skill (0-100).
   final Map<String, int> skillScores;
   final DateTime completedAt;
   final double correctnessWeight;
@@ -29,8 +28,6 @@ class LabResult {
 
   int get correctness => total == 0 ? 0 : (correct * 100 / total).round();
 
-  /// 100 when finished within the expected time, then decreases linearly
-  /// down to 40 at twice the expected time.
   int get timeScore {
     if (durationSeconds <= expectedSeconds) return 100;
     final overRatio = (durationSeconds - expectedSeconds) / expectedSeconds;
@@ -38,7 +35,8 @@ class LabResult {
   }
 
   int get overall =>
-      (correctnessWeight * correctness + (1 - correctnessWeight) * timeScore).round();
+      (correctnessWeight * correctness + (1 - correctnessWeight) * timeScore)
+          .round();
 
   bool get passed => overall >= passMark;
 

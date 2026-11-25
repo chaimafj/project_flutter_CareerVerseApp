@@ -4,8 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../services/ads/ad_service.dart';
 
-/// Anchored adaptive AdMob banner (test unit). Takes no space until an ad
-/// is loaded, and nothing at all when ads are disabled.
 class AdBanner extends StatefulWidget {
   const AdBanner({super.key});
 

@@ -231,9 +231,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             DropdownButtonFormField<String>(
               key: const Key('edit-country'),
               isExpanded: true,
-              initialValue: salaryCountries.any(
-                    (country) => country.code == _countryCode,
-                  )
+              initialValue:
+                  salaryCountries.any((country) => country.code == _countryCode)
                   ? _countryCode
                   : '',
               decoration: careerInputDecoration(

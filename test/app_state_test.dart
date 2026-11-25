@@ -111,7 +111,6 @@ void main() {
     expect(state.notifications.first.resultId, result.id);
     expect(state.recommendationHistory, hasLength(1));
 
-    // Data survives a restart.
     final reloaded = AppState(prefs, store);
     expect(reloaded.resultById(result.id)?.overall, 100);
 

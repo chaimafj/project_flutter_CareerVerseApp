@@ -31,7 +31,10 @@ class ResultsScreen extends StatelessWidget {
     final loc = context.l10n;
     final found = findLab(result.labId);
     if (found == null) {
-      return Scaffold(appBar: AppBar(), body: Center(child: Text(loc.resultNotFound)));
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(child: Text(loc.resultNotFound)),
+      );
     }
     final (career, lab) = found;
     final previous = state

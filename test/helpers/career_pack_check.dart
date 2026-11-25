@@ -2,7 +2,6 @@ import 'package:careerverseapp/models/career.dart';
 import 'package:careerverseapp/models/career_pack.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Every English string of [career] that is shown translated in the app.
 Set<String> careerStrings(Career career) {
   final strings = <String>{...career.tags};
   career.translate((s) {
@@ -16,7 +15,6 @@ Set<String> careerStrings(Career career) {
   return strings;
 }
 
-/// Checks that a career pack is complete and consistent.
 void checkCareerPack(CareerPack pack) {
   final career = pack.career;
 

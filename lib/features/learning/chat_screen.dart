@@ -8,8 +8,6 @@ import '../../providers/chat_provider.dart';
 import '../../providers/salary_currency_provider.dart';
 import '../../widgets/career_ui.dart';
 
-/// Chat with the career assistant (Gemini, or offline answers).
-/// An optional question can be passed as the route argument.
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
 
@@ -381,8 +379,6 @@ class _TypingBubble extends StatelessWidget {
 final _rtlChar = RegExp('[\u0590-\u08FF]');
 final _ltrChar = RegExp('[A-Za-z\u00C0-\u024F]');
 
-/// Direction of a message from its first strong character, so English
-/// answers stay readable in the Arabic UI (and vice versa).
 TextDirection _directionOf(String text) {
   final rtl = text.indexOf(_rtlChar);
   final ltr = text.indexOf(_ltrChar);

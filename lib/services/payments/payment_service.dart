@@ -16,14 +16,12 @@ class PaymentException implements Exception {
 
   final PaymentError error;
 
-  /// Message from Stripe (e.g. "Your card was declined."), if any.
   final String? message;
 
   @override
   String toString() => 'PaymentException($error, $message)';
 }
 
-/// Confirmed payment returned by [PaymentService.pay].
 class PaymentReceipt {
   const PaymentReceipt({
     required this.id,
@@ -43,11 +41,8 @@ class PaymentReceipt {
 }
 
 abstract class PaymentService {
-  /// False when no Stripe test keys were provided or the platform has no
-  /// Stripe SDK (desktop, web, tests).
   bool get isConfigured;
 
-  /// Charges [plan]. Throws [PaymentException].
   Future<PaymentReceipt> pay({
     required PremiumPlan plan,
     required String uid,
@@ -71,12 +66,6 @@ class UnavailablePaymentService implements PaymentService {
   }) async => throw const PaymentException(PaymentError.notConfigured);
 }
 
-/// Stripe **test mode** payment with the Payment Sheet.
-///
-/// Without a backend, the PaymentIntent is created from the app with the
-/// test secret key given at build time (`--dart-define-from-file`). Only
-/// `pk_test_` / `sk_test_` keys are accepted, so no real card can be charged.
-/// A production app must create PaymentIntents on a server instead.
 class StripePaymentService implements PaymentService {
   StripePaymentService({
     this.publishableKey = const String.fromEnvironment(
@@ -145,7 +134,7 @@ class StripePaymentService implements PaymentService {
         e.error.localizedMessage ?? e.error.message,
       );
     }
-    // Never trust the client flow alone: read the PaymentIntent back.
+
     final confirmed = await _request(
       'GET',
       '/payment_intents/${intent['id']}?expand[]=payment_method',

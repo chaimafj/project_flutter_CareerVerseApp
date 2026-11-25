@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart' show listEquals, setEquals;
 import 'career.dart';
 import 'course.dart';
 
-/// A published Firestore career, including its translated labs and courses.
 class ManagedCareer {
   ManagedCareer({
     required this.id,

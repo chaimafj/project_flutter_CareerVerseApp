@@ -73,12 +73,10 @@ void main() {
     expect(phone.completedCourses(careers.first), 1);
     expect(cloud.docs['uid-sara@x.com/courses']!.keys, ['cloud-1']);
 
-    // Same device after a restart (offline copy).
     final reopened = device(store);
     await reopened.login('sara@x.com', 'p');
     expect(reopened.isCourseCompleted('cloud-1'), isTrue);
 
-    // Another device restores it from the cloud.
     final tablet = device(MemoryLocalStore());
     await tablet.login('sara@x.com', 'p');
     expect(tablet.isCourseCompleted('cloud-1'), isTrue);

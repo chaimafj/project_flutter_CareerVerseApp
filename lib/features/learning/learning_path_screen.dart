@@ -32,7 +32,10 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
     }
     final career = careerById(_careerId!);
     if (career == null) {
-      return Scaffold(appBar: AppBar(), body: Center(child: Text(loc.noCareerFound)));
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(child: Text(loc.noCareerFound)),
+      );
     }
     final current = state.currentLab(career);
     final done = state.completedLabs(career);
@@ -309,7 +312,6 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
   }
 }
 
-/// One part of a path step: the course or the lab.
 class _StepRow extends StatelessWidget {
   const _StepRow({
     super.key,

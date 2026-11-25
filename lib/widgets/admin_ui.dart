@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../l10n/l10n.dart';
 import 'form_fields.dart';
 
 class AdminDeleteButton extends StatefulWidget {
-  const AdminDeleteButton({super.key, required this.message, required this.onDelete});
+  const AdminDeleteButton({
+    super.key,
+    required this.message,
+    required this.onDelete,
+  });
   final String message;
   final Future<void> Function() onDelete;
 
@@ -20,39 +25,59 @@ class _AdminDeleteButtonState extends State<AdminDeleteButton> {
     tooltip: context.l10n.adminDelete,
     color: Theme.of(context).colorScheme.error,
     icon: _busy
-        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+        ? const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
         : const Icon(Icons.delete_outline),
-    onPressed: _busy ? null : () async {
-      final loc = context.l10n;
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(loc.adminDelete),
-          content: Text(widget.message),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(loc.cancel)),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(loc.adminDelete),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true || !mounted) return;
-      setState(() => _busy = true);
-      try {
-        await widget.onDelete();
-      } on FirebaseException catch (error) {
-        if (context.mounted) showError(context, loc.adminOperationError(error.message ?? error.code));
-      } on StateError catch (error) {
-        if (context.mounted) showError(context, loc.adminOperationError(error.message));
-      } on FormatException catch (error) {
-        if (context.mounted) showError(context, loc.adminOperationError(error.message));
-      } finally {
-        if (mounted) setState(() => _busy = false);
-      }
-    },
+    onPressed: _busy
+        ? null
+        : () async {
+            final loc = context.l10n;
+            final confirmed = await showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text(loc.adminDelete),
+                content: Text(widget.message),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: Text(loc.cancel),
+                  ),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.error,
+                    ),
+                    onPressed: () => Navigator.pop(context, true),
+                    child: Text(loc.adminDelete),
+                  ),
+                ],
+              ),
+            );
+            if (confirmed != true || !mounted) return;
+            setState(() => _busy = true);
+            try {
+              await widget.onDelete();
+            } on FirebaseException catch (error) {
+              if (context.mounted) {
+                showError(
+                  context,
+                  loc.adminOperationError(error.message ?? error.code),
+                );
+              }
+            } on StateError catch (error) {
+              if (context.mounted) {
+                showError(context, loc.adminOperationError(error.message));
+              }
+            } on FormatException catch (error) {
+              if (context.mounted) {
+                showError(context, loc.adminOperationError(error.message));
+              }
+            } finally {
+              if (mounted) setState(() => _busy = false);
+            }
+          },
   );
 }
 

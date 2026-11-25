@@ -15,20 +15,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../firebase_options.dart';
 import '../../providers/app_state.dart';
 
-/// Called by FCM when a message arrives while the app is in the background
-/// or terminated. Notification messages are displayed by the system; their
-/// data is handled when the user taps them.
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 }
 
-/// Push notifications (Firebase Cloud Messaging) and system notifications
-/// shown by the app itself (e.g. "Your recommendations are ready!" when a
-/// lab is finished). Tapping a notification opens the related screen.
-///
-/// Supported data keys: `resultId` (opens the results), `route` (one of
-/// [routes]) and `notificationId` (marked as read).
 class NotificationService extends ChangeNotifier {
   NotificationService(
     this._prefs, {
@@ -53,7 +44,6 @@ class NotificationService extends ChangeNotifier {
   final GlobalKey<NavigatorState> navigatorKey;
   final bool firebaseEnabled;
 
-  /// System notifications exist only on Android and iOS.
   final bool supported;
 
   final _local = FlutterLocalNotificationsPlugin();
@@ -117,7 +107,6 @@ class NotificationService extends ChangeNotifier {
       try {
         _saveToken(await messaging.getToken());
       } catch (e) {
-        // iOS needs an APNs key in the Firebase project to issue a token.
         debugPrint('FCM token unavailable: $e');
       }
     });
@@ -180,9 +169,6 @@ class NotificationService extends ChangeNotifier {
     }
   }
 
-  /// Android does not display FCM notifications while the app is in the
-  /// foreground, so they are shown as local notifications. iOS displays them
-  /// itself thanks to the presentation options.
   void _onForegroundMessage(RemoteMessage message) {
     final notification = message.notification;
     if (notification == null || !Platform.isAndroid) return;
@@ -195,7 +181,6 @@ class NotificationService extends ChangeNotifier {
     );
   }
 
-  /// System notification shown when a lab is finished.
   Future<void> showLabResult({
     required String title,
     required String body,
@@ -243,12 +228,10 @@ class NotificationService extends ChangeNotifier {
     } catch (_) {}
   }
 
-  /// Opens the screen described by a notification's data.
   void openData(Map<String, dynamic> data, [int attempt = 0]) {
     final navigator = navigatorKey.currentState;
     final context = navigatorKey.currentContext;
     if (navigator == null || context == null) {
-      // Cold start: wait until the app is built.
       if (attempt < 40) {
         Future.delayed(
           const Duration(milliseconds: 250),

@@ -101,7 +101,7 @@ void main() {
         fr.answer('Où en suis-je ?').text,
         startsWith(fr.loc.chatLocalNoProgress),
       );
-      // "j'ai" must not be read as AI.
+
       expect(fr.findCareer("J'ai une question"), isNull);
     });
 
@@ -209,7 +209,6 @@ void main() {
       expect(chat.messages.last.fallback, isTrue);
       expect(chat.messages.last.text, startsWith(loc.chatLocalNoProgress));
 
-      // The conversation is stored per user.
       final reopened = ChatProvider(prefs)..open('sara@x.com');
       expect(reopened.messages, hasLength(4));
       reopened.open('other@x.com');

@@ -1,8 +1,6 @@
 import '../../models/course.dart';
 
-// Arabic version of the courses (same structure as `coursesEn`).
 const coursesAr = <String, Course>{
-  // ------------------------------------------------------------- Cloud
   'cloud-1': Course(
     labId: 'cloud-1',
     intro:
@@ -166,7 +164,6 @@ const coursesAr = <String, Course>{
     ],
   ),
 
-  // ------------------------------------------------------------ DevOps
   'devops-1': Course(
     labId: 'devops-1',
     intro:
@@ -330,7 +327,6 @@ const coursesAr = <String, Course>{
     ],
   ),
 
-  // ----------------------------------------------------------- Backend
   'backend-1': Course(
     labId: 'backend-1',
     intro:
@@ -492,7 +488,6 @@ const coursesAr = <String, Course>{
     ],
   ),
 
-  // ---------------------------------------------------------- Security
   'cyber-1': Course(
     labId: 'cyber-1',
     intro:

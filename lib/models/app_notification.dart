@@ -1,7 +1,5 @@
 enum NotificationKind { welcome, labResult, premium, other }
 
-/// In-app notification. The text is rendered in the current language from
-/// [kind] and [data]; [title]/[body] are only used for [NotificationKind.other].
 class AppNotification {
   const AppNotification({
     required this.id,
@@ -22,7 +20,6 @@ class AppNotification {
   final DateTime createdAt;
   final bool read;
 
-  /// When set, tapping the notification opens the matching lab result.
   final String? resultId;
 
   AppNotification markRead() => AppNotification(

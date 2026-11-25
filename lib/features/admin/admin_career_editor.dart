@@ -69,7 +69,8 @@ class _AdminCareerEditorState extends State<AdminCareerEditor> {
   void _create() {
     final loc = context.l10n;
     if (!RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$').hasMatch(_id) ||
-        careerById(_id) != null || deletedCareerIds.contains(_id)) {
+        careerById(_id) != null ||
+        deletedCareerIds.contains(_id)) {
       showError(context, loc.adminInvalidId);
       return;
     }
@@ -190,7 +191,10 @@ class _AdminCareerEditorState extends State<AdminCareerEditor> {
       final variants = ManagedCareer.object(data['variants']);
       for (final language in ['fr', 'ar']) {
         if (variants.containsKey(language)) {
-          variants[language] = _completeTranslation(variants['en'], variants[language]);
+          variants[language] = _completeTranslation(
+            variants['en'],
+            variants[language],
+          );
         }
       }
       data['variants'] = variants;

@@ -1,4 +1,3 @@
-// French translations of the career catalog content (keys are the English source strings).
 const contentFr = <String, String>{
   "Cloud Engineer": "Ingénieur Cloud",
   "Design, deploy and operate scalable infrastructure on AWS.":

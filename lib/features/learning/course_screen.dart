@@ -8,8 +8,6 @@ import '../../models/course.dart';
 import '../../providers/app_state.dart';
 import '../../widgets/career_ui.dart';
 
-/// Course that prepares a lab: one lesson per page (explanation, key points
-/// and an example), then a summary page with what to remember.
 class CourseScreen extends StatefulWidget {
   const CourseScreen({super.key});
 
@@ -274,7 +272,6 @@ class _Lesson extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Directionality(
-            // Code always reads left to right, even in Arabic.
             textDirection: TextDirection.ltr,
             child: Container(
               width: double.infinity,

@@ -56,7 +56,6 @@ extension AppLocalizationsX on AppLocalizations {
     }
   }
 
-  /// Human-readable explanation of a career match.
   String matchReason(CareerMatch match) {
     final parts = <String>[];
     final performance = match.performance;

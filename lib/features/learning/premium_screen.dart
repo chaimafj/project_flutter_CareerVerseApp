@@ -9,8 +9,6 @@ import '../../services/payments/payment_service.dart';
 import '../../widgets/career_ui.dart';
 import '../../widgets/form_fields.dart';
 
-/// Premium subscription (Stripe test mode) and transaction history.
-/// Pops with `true` after a successful payment.
 class PremiumScreen extends StatefulWidget {
   const PremiumScreen({super.key});
 

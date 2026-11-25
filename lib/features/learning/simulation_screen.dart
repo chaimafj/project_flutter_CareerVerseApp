@@ -24,7 +24,6 @@ class _SimulationScreenState extends State<SimulationScreen> {
   bool _initialized = false;
   bool _unavailable = false;
 
-  /// Advanced lab opened without Premium: show the paywall instead.
   bool _locked = false;
 
   final _stopwatch = Stopwatch();
@@ -111,7 +110,7 @@ class _SimulationScreenState extends State<SimulationScreen> {
       durationSeconds: _stopwatch.elapsed.inSeconds,
     );
     if (!mounted) return;
-    // System notification: "Your recommendations are ready!" (tap → results).
+
     final loc = context.l10n;
     final notification = context.read<AppState>().notifications.first;
     context.read<NotificationService>().showLabResult(
@@ -120,7 +119,7 @@ class _SimulationScreenState extends State<SimulationScreen> {
       resultId: result.id,
       notificationId: notification.id,
     );
-    // Test interstitial after the simulation, then the results.
+
     context.read<AdService>().showInterstitial(
       onDone: () {
         if (!mounted) return;
@@ -201,7 +200,10 @@ class _SimulationScreenState extends State<SimulationScreen> {
   @override
   Widget build(BuildContext context) {
     if (_unavailable) {
-      return Scaffold(appBar: AppBar(), body: Center(child: Text(context.l10n.noCareerFound)));
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(child: Text(context.l10n.noCareerFound)),
+      );
     }
     if (_locked) return _buildLocked(context);
     final loc = context.l10n;

@@ -16,8 +16,6 @@ List<String> interestsForCareer(Career career) =>
     careerInterests[career.id] ??
     career.tags;
 
-/// Career catalog used by the whole app. Salaries are indicative gross yearly
-/// ranges for France (junior → confirmed), based on public job-market surveys.
 const _baseCareersEn = <Career>[
   Career(
     id: 'cloud',
@@ -818,7 +816,6 @@ const _baseCareersEn = <Career>[
   ),
 ];
 
-/// Careers defined as self-contained packs (career, translations, courses).
 const careerPacks = <CareerPack>[
   flutterPack,
   javaPack,
@@ -858,7 +855,6 @@ const studyLevels = [
   'Graduate',
 ];
 
-/// Interests that make a user naturally fit each career.
 final careerInterests = <String, List<String>>{
   'cloud': ['Cloud', 'Networks', 'Automation', 'Problem solving'],
   'devops': ['DevOps', 'Automation', 'Cloud', 'Teamwork'],
@@ -867,7 +863,6 @@ final careerInterests = <String, List<String>>{
   for (final pack in careerPacks) pack.career.id: pack.interests,
 };
 
-/// Catalog translations by language: the base content plus every pack.
 final catalogTranslations = <String, Map<String, String>>{
   'fr': {...contentFr, for (final pack in careerPacks) ...pack.contentFr},
   'ar': {...contentAr, for (final pack in careerPacks) ...pack.contentAr},
@@ -878,19 +873,14 @@ Map<String, Map<String, String>> get _translations => catalogTranslations;
 String _language = 'en';
 final _localizedCatalogs = <String, List<Career>>{};
 
-/// Language used for the catalog content (set by the app from the locale).
 String get catalogLanguage => _language;
 
 void setCatalogLanguage(String languageCode) {
   _language = _translations.containsKey(languageCode) ? languageCode : 'en';
 }
 
-/// Translates a catalog string (career content, skill, level, interest,
-/// study level…) to the current language, falling back to English.
 String tc(String english) => _translations[_language]?[english] ?? english;
 
-/// Careers in the current language. Ids, skills, levels and tags stay in
-/// English so stored results remain valid whatever the language.
 List<Career> get _builtInCareers => _localizedCatalogs.putIfAbsent(
   _language,
   () => _language == 'en'
@@ -901,18 +891,21 @@ List<Career> get _builtInCareers => _localizedCatalogs.putIfAbsent(
 List<Career> get careers => [
   for (final career in _builtInCareers)
     if (!deletedCareerIds.contains(career.id))
-    managedCareers[career.id]?.career(
-      _language,
-      icon: career.icon,
-      color: career.color,
-    ) ?? career,
+      managedCareers[career.id]?.career(
+            _language,
+            icon: career.icon,
+            color: career.color,
+          ) ??
+          career,
   for (final career in managedCareers.values)
-    if (!deletedCareerIds.contains(career.id) && !_careersEn.any((original) => original.id == career.id))
+    if (!deletedCareerIds.contains(career.id) &&
+        !_careersEn.any((original) => original.id == career.id))
       career.career(_language),
 ];
 
-List<Career> get activeCareers =>
-    careers.where((career) => managedCareers[career.id]?.archived != true).toList();
+List<Career> get activeCareers => careers
+    .where((career) => managedCareers[career.id]?.archived != true)
+    .toList();
 
 bool isCareerArchived(String id) => managedCareers[id]?.archived == true;
 

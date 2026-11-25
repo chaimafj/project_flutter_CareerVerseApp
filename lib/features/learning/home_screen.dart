@@ -73,7 +73,6 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Test banner on the Home and Explore tabs only.
           Visibility(
             visible: _selectedIndex == 0 || _selectedIndex == 2,
             maintainState: true,
@@ -126,8 +125,8 @@ class HomeDashboard extends StatelessWidget {
     final continueEntry = lastResult != null
         ? state.nextLab(lastResult.labId)
         : matches.isEmpty
-            ? null
-            : (matches.first.career, matches.first.career.labs.first);
+        ? null
+        : (matches.first.career, matches.first.career.labs.first);
 
     return Column(
       children: [
@@ -334,7 +333,9 @@ class HomeDashboard extends StatelessWidget {
                     color: blue,
                     onTap: () => Navigator.of(context).pushNamed(
                       '/learning-path',
-                      arguments: matches.isEmpty ? null : matches.first.career.id,
+                      arguments: matches.isEmpty
+                          ? null
+                          : matches.first.career.id,
                     ),
                   ),
                   _QuickTile(
@@ -736,7 +737,12 @@ class CareerDrawer extends StatelessWidget {
                   _DrawerItem(
                     Icons.route_outlined,
                     loc.learningPath,
-                    () => push('/learning-path', state.matches.isEmpty ? null : state.matches.first.career.id),
+                    () => push(
+                      '/learning-path',
+                      state.matches.isEmpty
+                          ? null
+                          : state.matches.first.career.id,
+                    ),
                   ),
                   _DrawerItem(
                     Icons.insights_outlined,

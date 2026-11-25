@@ -30,7 +30,7 @@ Future<void> main() async {
     directory: '${documents.path}/careerverse_db',
   );
   final ads = AdService();
-  // Not awaited: ads and notifications must never delay the app start.
+
   ads.initialize();
   final notifications = NotificationService(
     prefs,
@@ -47,9 +47,7 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: notifications),
         ChangeNotifierProvider(create: (_) => ThemeProvider(prefs)),
         ChangeNotifierProvider(create: (_) => LocaleProvider(prefs)),
-        ChangeNotifierProvider(
-          create: (_) => SalaryCurrencyProvider(prefs),
-        ),
+        ChangeNotifierProvider(create: (_) => SalaryCurrencyProvider(prefs)),
         ChangeNotifierProvider(
           create: (_) => firebaseReady
               ? AppState(
@@ -79,8 +77,6 @@ Future<void> main() async {
   );
 }
 
-/// Firebase is configured for Android and iOS. On other platforms the app
-/// falls back to device-only accounts.
 Future<bool> _initFirebase() async {
   try {
     await Firebase.initializeApp(
